@@ -1,6 +1,8 @@
 """Turn aligned rasters into a pixel table: one row = one valid pixel in one scene."""
 import numpy as np
 import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 from src.config import DATASET, METRICS, PROCESSED, RAW, SAMPLES, scene_date
 from src.data.grid import make_grid, read_raster, study_mask
@@ -78,7 +80,7 @@ def scene_frame(cfg, scene_id, context=None) -> pd.DataFrame:
     return df
 
 
-def run(cfg, model_cfg) -> pd.DataFrame:
+def run(cfg, model_cfg) -> None:
     grid = make_grid(cfg)
     inside = study_mask(cfg, grid)
     sp = model_cfg["splits"]["spatial"]
@@ -87,31 +89,36 @@ def run(cfg, model_cfg) -> pd.DataFrame:
     context = scene_context(cfg)
     period = {s["id"]: s["period"] for s in cfg["landsat"]["scenes"]}
 
-    frames = []
+    labels = pd.CategoricalDtype(["train", "val", "test", "buffer", "unused"])
+    required = [TARGET, *feature_sets(cfg)["core_season_weather"]]
+    key_cols = ["scene_id", "block_id", "split_spatial", "split_temporal", "split_combined", "row"]
+    keys, samples, writer, n = [], [], None, 0
+    # One scene at a time, so memory use does not grow with the number of scenes.
     for sid, p in period.items():
         df = scene_frame(cfg, sid, context)
+        n += len(df)
         df.insert(2, "block_id", blocks[df["row"], df["col"]].astype("int16"))
-        df.insert(3, "split_spatial", splits[df["row"], df["col"]])
-        df.insert(4, "split_temporal", p)
-        frames.append(df)
-    df = pd.concat(frames, ignore_index=True)
-    # Combined holdout: a pixel counts only if its block *and* its date agree.
-    same = df["split_spatial"].astype(str) == df["split_temporal"]
-    df.insert(5, "split_combined", np.where(same, df["split_temporal"], "unused"))
-
-    n = len(df)
-    df = df.dropna(subset=[TARGET, *feature_sets(cfg)["core_season_weather"]]).reset_index(drop=True)
-    for c in ("scene_id", "date", "split_spatial", "split_temporal", "split_combined"):
-        df[c] = df[c].astype("category")
-    df.to_parquet(DATASET, index=False)
+        df.insert(3, "split_spatial", pd.Categorical(splits[df["row"], df["col"]], dtype=labels))
+        df.insert(4, "split_temporal", pd.Categorical([p] * len(df), dtype=labels))
+        # Combined holdout: a pixel counts only if its block *and* its date agree.
+        same = (df["split_spatial"] == p).to_numpy()
+        df.insert(5, "split_combined", pd.Categorical(np.where(same, p, "unused"), dtype=labels))
+        df = df.dropna(subset=required).reset_index(drop=True)
+        df["scene_id"] = pd.Categorical(df["scene_id"], categories=list(period))
+        df["date"] = pd.Categorical(df["date"], categories=[scene_date(x) for x in period])
+        table = pa.Table.from_pandas(df, preserve_index=False)
+        writer = writer or pq.ParquetWriter(DATASET, table.schema)
+        writer.write_table(table)
+        keys.append(df[key_cols])
+        samples.append(df.sample(200, random_state=0))
+    writer.close()
     SAMPLES.mkdir(parents=True, exist_ok=True)
-    df.groupby("scene_id", observed=True).sample(200, random_state=0).to_csv(
-        SAMPLES / "pixel_samples.csv", index=False, float_format="%.5f")
+    pd.concat(samples).to_csv(SAMPLES / "pixel_samples.csv", index=False, float_format="%.5f")
 
+    df = pd.concat(keys, ignore_index=True)
     counts = pd.concat({d: df.groupby(f"split_{d}", observed=True).agg(
         pixels=("row", "size"), scenes=("scene_id", "nunique"), blocks=("block_id", "nunique"))
         for d in ("spatial", "temporal", "combined")}, names=["design", "split"]).reset_index()
     counts.to_csv(METRICS / "split_counts.csv", index=False)
     print(f"{n:,} valid pixels, {n - len(df):,} dropped for undefined features, {len(df):,} rows written")
     print(counts.to_string(index=False))
-    return df

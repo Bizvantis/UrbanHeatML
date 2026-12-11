@@ -33,7 +33,7 @@ def test_map_rasters_share_grid_mask_and_arithmetic(data_cfg, design):
 
 def test_temporal_maps_reproduce_the_reported_rmse():
     """The published rasters and the metrics table must describe the same predictions."""
-    table = pd.read_csv(METRICS / "model_comparison.csv").query("design == 'temporal' and selected").iloc[0]
+    table = pd.read_csv(METRICS / "model_comparison.csv").query("design == 'temporal' and final").iloc[0]
     res = np.concatenate([read_raster(p).ravel() for p in (MAPS / "temporal").glob("*_residual.tif")])
     res = res[np.isfinite(res)]
     assert len(res) == table["n"]

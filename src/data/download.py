@@ -144,7 +144,9 @@ def download_weather(cfg, force=False) -> pd.DataFrame:
     """One ERA5-Land grid cell per scene: regional context, not street-level weather."""
     path = RAW / "era5_land" / "scene_weather.csv"
     if path.exists() and not force:
-        return pd.read_csv(path)
+        cached = pd.read_csv(path)
+        if set(cached["scene_id"]) == {s["id"] for s in cfg["landsat"]["scenes"]}:
+            return cached
     w = cfg["weather"]
     rows = []
     for s in cfg["landsat"]["scenes"]:

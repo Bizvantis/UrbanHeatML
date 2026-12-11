@@ -68,10 +68,28 @@ def train_design(design, data_cfg, model_cfg, commit) -> dict:
 
     learned = {f: best[f][0] for f in ("linear_regression", *model_cfg["models"])}
     selected = min(learned, key=learned.get)
-    MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    joblib.dump(dict(models={f: m for f, (_, m) in best.items()}, selected=selected,
-                     counts=counts, commit=commit), MODELS_DIR / f"{design}.joblib", compress=3)
     print(f"  selected on validation: {selected}")
+
+    # Final model: family and settings are now fixed, so validation data can join training.
+    chosen = best[selected][1]
+    del train, val
+    both = sample_per_scene(load_split(design, ["train", "val"], cols),
+                            model_cfg["training"]["max_train_pixels_per_scene"], seed)
+    if selected == "lightgbm":
+        final = lightgbm_model.refit(both, chosen.features, TARGET, chosen.params, seed, chosen.feature_set)
+    elif selected == "random_forest":
+        final = random_forest.fit(both, chosen.features, TARGET, chosen.params, seed, chosen.feature_set)
+    else:
+        final = baseline.fit_linear(both, chosen.features, TARGET, chosen.feature_set)
+    final.family = f"{selected}_refit"
+    counts["refit"] = len(both)
+    tracking.log_run(design, "refit", final, counts, {}, seed, commit)
+    print(f"  refitted on {len(both):,} train + val pixels from {both['scene_id'].nunique()} scenes")
+
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    models = {f: m for f, (_, m) in best.items()} | {final.family: final}
+    joblib.dump(dict(models=models, selected=selected, final=final.family, counts=counts, commit=commit),
+                MODELS_DIR / f"{design}.joblib", compress=3)
     return dict(selected=selected, models={
         f: dict(feature_set=m.feature_set, params=m.params, **{f"val_{metric}": round(float(s), 4)})
         for f, (s, m) in best.items()})

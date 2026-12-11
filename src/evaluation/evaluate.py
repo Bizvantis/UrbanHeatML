@@ -4,7 +4,7 @@ import pandas as pd
 import joblib
 
 from src.config import METRICS
-from src.evaluation.metrics import block_bootstrap, grouped_metrics, pattern_metrics, regression_metrics
+from src.evaluation.metrics import cluster_bootstrap, grouped_metrics, pattern_metrics, regression_metrics
 from src.features.build_features import BANDS, INDICES, SEASON, TARGET, WEATHER, feature_sets, land_cover_features
 from src.models import tracking
 from src.models.train import DESIGNS, MODELS_DIR, load_split
@@ -57,6 +57,8 @@ def run(data_cfg, model_cfg) -> pd.DataFrame:
         y = test[TARGET].to_numpy("float64")
         tracking.setup(design)
         base_rmse = base_mae = None
+        # Resample whatever the design holds out: blocks for new places, dates for new dates.
+        unit = "block_id" if design == "spatial" else "scene_id"
         for family, model in bundle["models"].items():
             pred = model.predict(test)
             m = regression_metrics(y, pred)
@@ -64,8 +66,8 @@ def run(data_cfg, model_cfg) -> pd.DataFrame:
                 base_rmse, base_mae = m["rmse"], m["mae"]
             summary.append(dict(
                 design=design, model=family, feature_set=model.feature_set,
-                selected=family == bundle["selected"], **m,
-                **block_bootstrap(y, pred, test["block_id"], ev["bootstrap_samples"], seed),
+                selected=family == bundle["selected"], final=family == bundle["final"], **m,
+                interval_unit=unit, **cluster_bootstrap(y, pred, test[unit], ev["bootstrap_samples"], seed),
                 **pattern_metrics(y, pred, test["scene_id"]),
                 mae_gain_c=base_mae - m["mae"], mae_gain_pct=100 * (1 - m["mae"] / base_mae),
                 rmse_gain_c=base_rmse - m["rmse"], rmse_gain_pct=100 * (1 - m["rmse"] / base_rmse)))
@@ -77,15 +79,15 @@ def run(data_cfg, model_cfg) -> pd.DataFrame:
             tracking.log_run(design, "final_test", model, {**bundle["counts"], "test": len(test)},
                              {f"test_{k}": v for k, v in m.items() if k != "n"}, seed, commit)
         sample = test.sample(min(len(test), ev["permutation_max_rows"]), random_state=seed)
-        chosen = bundle["models"][bundle["selected"]]
+        chosen = bundle["models"][bundle["final"]]
         importance.append(permutation_importance(chosen, sample, groups, ev["permutation_repeats"], seed)
-                          .assign(design=design, model=bundle["selected"]))
+                          .assign(design=design, model=bundle["final"]))
 
     out = pd.DataFrame(summary)
     for name, table in {"model_comparison": out, "by_scene": pd.concat(scene), "by_block": pd.concat(block),
                         "by_land_cover": pd.concat(cover), "permutation_importance": pd.concat(importance)}.items():
         lead = [c for c in ("design", "model") if c in table]
         table[lead + [c for c in table if c not in lead]].to_csv(METRICS / f"{name}.csv", index=False, float_format="%.4f")
-    print(out[["design", "model", "feature_set", "selected", "mae", "rmse", "r2", "bias", "pattern_r2",
+    print(out[["design", "model", "final", "mae", "rmse", "r2", "bias", "pattern_r2",
                "rmse_gain_pct"]].round(3).to_string(index=False))
     return out

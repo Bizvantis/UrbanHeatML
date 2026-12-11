@@ -44,19 +44,39 @@ landsat:
     tier: T1
     min_clear_fraction: 0.95
 
-  # Ten scenes passing the rule above, chosen for seasonal spread. `period`
-  # drives the temporal holdout: earlier = train, later = val, latest = test.
+  # Every scene that passes the rule above. `period` drives the temporal holdout
+  # and simply follows the year: 2021-22 = train, 2023 = val, 2024 = test.
   scenes:
     - {id: LC08_L2SP_142051_20210216_02_T1, period: train}
+    - {id: LC08_L2SP_142051_20210304_02_T1, period: train}
     - {id: LC08_L2SP_142051_20210421_02_T1, period: train}
     - {id: LC08_L2SP_142051_20210726_02_T1, period: train}
     - {id: LC08_L2SP_142051_20211014_02_T1, period: train}
     - {id: LC09_L2SP_142051_20220331_02_T1, period: train}
     - {id: LC08_L2SP_142051_20220526_02_T1, period: train}
+    - {id: LC09_L2SP_142051_20220603_02_T1, period: train}
+    - {id: LC09_L2SP_142051_20221025_02_T1, period: train}
+    - {id: LC08_L2SP_142051_20230206_02_T1, period: val}
+    - {id: LC08_L2SP_142051_20230222_02_T1, period: val}
     - {id: LC09_L2SP_142051_20230302_02_T1, period: val}
+    - {id: LC08_L2SP_142051_20230411_02_T1, period: val}
+    - {id: LC09_L2SP_142051_20230419_02_T1, period: val}
+    - {id: LC08_L2SP_142051_20230529_02_T1, period: val}
+    - {id: LC09_L2SP_142051_20230606_02_T1, period: val}
     - {id: LC09_L2SP_142051_20230809_02_T1, period: val}
+    - {id: LC08_L2SP_142051_20230902_02_T1, period: val}
+    - {id: LC09_L2SP_142051_20240116_02_T1, period: test}
     - {id: LC08_L2SP_142051_20240312_02_T1, period: test}
+    - {id: LC09_L2SP_142051_20240405_02_T1, period: test}
+    - {id: LC08_L2SP_142051_20240429_02_T1, period: test}
+    - {id: LC08_L2SP_142051_20240531_02_T1, period: test}
+    - {id: LC09_L2SP_142051_20240710_02_T1, period: test}
     - {id: LC09_L2SP_142051_20240811_02_T1, period: test}
+    - {id: LC09_L2SP_142051_20240912_02_T1, period: test}
+    - {id: LC08_L2SP_142051_20240920_02_T1, period: test}
+
+  # Test dates drawn in the figures and web map. GeoTIFFs cover every test date.
+  map_scenes: [LC08_L2SP_142051_20240312_02_T1, LC09_L2SP_142051_20240811_02_T1]
 
   scaling:               # USGS Collection 2 Level-2 product guide
     reflectance: {scale: 0.0000275, offset: -0.2, valid_dn: [7273, 43636]}

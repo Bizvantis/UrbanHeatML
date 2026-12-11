@@ -88,22 +88,23 @@ def web_map(layers, grid, limits, rlim, model_label):
 def run(cfg, model_cfg):
     grid = make_grid(cfg)
     labels = export_splits(cfg, model_cfg, grid)
-    scenes = scenes_by_period(cfg)["test"]
-    frames = {s: scene_frame(cfg, s) for s in scenes}
-    for design in ("temporal", "spatial"):
+    featured = cfg["landsat"]["map_scenes"]
+    for design, scenes in (("temporal", scenes_by_period(cfg)["test"]), ("spatial", featured)):
         bundle = load_models(design)
-        model = bundle["models"][bundle["selected"]]
+        model = bundle["models"][bundle["final"]]
         label = st.MODEL_LABELS[bundle["selected"]]
         layers = []
-        for sid, df in frames.items():
+        for sid in scenes:
+            df = scene_frame(cfg, sid)
             date = scene_date(sid)
             ref, pred = to_raster(df, df[TARGET], grid), to_raster(df, model.predict(df), grid)
-            tags = dict(scene_id=sid, date=date, model=bundle["selected"], holdout=design, trained_at_commit=bundle["commit"])
+            tags = dict(scene_id=sid, date=date, model=bundle["final"], holdout=design, trained_at_commit=bundle["commit"])
             folder = MAPS / design
             export(folder / f"{date}_reference_lst.tif", ref, grid, "reference_LST_degC", tags)
             export(folder / f"{date}_predicted_lst.tif", pred, grid, "predicted_LST_degC", tags)
             error_maps.export_residual(folder / f"{date}_residual.tif", ref, pred, grid, tags)
-            layers.append((date, ref, pred))
+            if sid in featured:
+                layers.append((date, ref, pred))
         limits = st.robust_limits(*[a for _, r, p in layers for a in (r, p)])
         rlim = error_maps.symmetric_limit([r - p for _, r, p in layers])
         error_maps.fig_triptych(layers, grid, limits, rlim, design, label, labels if design == "spatial" else None)

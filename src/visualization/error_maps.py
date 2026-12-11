@@ -54,7 +54,7 @@ def fig_model_comparison():
     for ax, design in zip(axes, DESIGN_TITLES):
         s = d[d["design"] == design].iloc[::-1]
         y = np.arange(len(s))
-        ax.barh(y, s["rmse"], height=0.55, color=[st.BLUE if f else "#b6d5f8" for f in s["selected"]])
+        ax.barh(y, s["rmse"], height=0.55, color=[st.BLUE if f else "#b6d5f8" for f in s["final"]])
         ax.hlines(y, s["rmse_lo"], s["rmse_hi"], color=st.INK, lw=1)
         for yi, v, hi in zip(y, s["rmse"], s["rmse_hi"]):
             ax.text(max(v, hi) + 0.08, yi, f"{v:.2f}", va="center", fontsize=9)
@@ -62,8 +62,8 @@ def fig_model_comparison():
         ax.set(title=DESIGN_TITLES[design], xlabel="Test RMSE (°C), lower is better")
         ax.grid(axis="y", visible=False)
     axes[0].set_xlim(0, d["rmse_hi"].max() * 1.15)
-    fig.text(0.01, -0.1, "Dark bar: model selected on validation data. Line: 95% interval from resampling test blocks. It does not cover "
-             "date-to-date variation,\nwhich matters most for the two designs with new dates: they rest on only two test dates.",
+    fig.text(0.01, -0.1, "Dark bar: final model, refitted on training + validation data after selection. Line: 95% interval from resampling "
+             "test blocks (spatial)\nor test dates (temporal and combined).",
              color=st.MUTED, fontsize=8)
     return st.save(fig, "model_comparison")
 
@@ -82,11 +82,11 @@ def fig_importance():
 def fig_predicted_vs_reference(cfg):
     cols = [TARGET, "date", *feature_sets(cfg)["core_season_weather"]]
     fig, axes = plt.subplots(1, 3, figsize=(12.5, 4.4), sharex=True, sharey=True, layout="constrained")
-    lo, hi = 28, 58
+    lo, hi = 26, 62
     for ax, design in zip(axes, DESIGN_TITLES):
         bundle = load_models(design)
         t = load_split(design, ["test"], cols)
-        p = bundle["models"][bundle["selected"]].predict(t)
+        p = bundle["models"][bundle["final"]].predict(t)
         hb = ax.hexbin(t[TARGET], p, gridsize=60, bins="log", cmap=st.DENSITY, mincnt=1, extent=(lo, hi, lo, hi))
         ax.plot([lo, hi], [lo, hi], color=st.INK, lw=1)
         ax.set(title=DESIGN_TITLES[design], xlabel="Reference LST (°C)", xlim=(lo, hi), ylim=(lo, hi), aspect="equal")
@@ -97,7 +97,7 @@ def fig_predicted_vs_reference(cfg):
 
 def fig_land_cover():
     d = pd.read_csv(METRICS / "by_land_cover.csv")
-    sel = pd.read_csv(METRICS / "model_comparison.csv").query("selected")[["design", "model"]]
+    sel = pd.read_csv(METRICS / "model_comparison.csv").query("final")[["design", "model"]]
     d = d.merge(sel)
     fig, axes = plt.subplots(1, 3, figsize=(12.5, 3.8), sharex=True, layout="constrained")
     for ax, design in zip(axes, DESIGN_TITLES):

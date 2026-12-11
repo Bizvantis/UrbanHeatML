@@ -25,11 +25,11 @@ def test_pattern_metrics_ignore_scene_offsets():
     assert mt.regression_metrics(y, p)["r2"] < 1
 
 
-def test_block_bootstrap_brackets_the_estimate():
+def test_cluster_bootstrap_brackets_the_estimate():
     rng = np.random.default_rng(0)
     y, b = rng.normal(40, 3, 3000), np.repeat(np.arange(30), 100)
     p = y + rng.normal(0, 1, 3000)
-    ci, m = mt.block_bootstrap(y, p, b, 500, 0), mt.regression_metrics(y, p)
+    ci, m = mt.cluster_bootstrap(y, p, b, 500, 0), mt.regression_metrics(y, p)
     assert ci["rmse_lo"] < m["rmse"] < ci["rmse_hi"]
     assert ci["mae_lo"] < m["mae"] < ci["mae_hi"]
 

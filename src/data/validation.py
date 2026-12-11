@@ -38,7 +38,7 @@ def check_rasters(c: Checks, cfg, grid):
 
 def check_table(c: Checks, cfg, df):
     feats = feature_sets(cfg)["core_season_weather"]
-    bad = int((~np.isfinite(df[[*feats, TARGET]].to_numpy("float32"))).sum())
+    bad = sum(int((~np.isfinite(df[f].to_numpy())).sum()) for f in (*feats, TARGET))
     c.add("features and target are finite", bad == 0, f"{bad} bad values in {len(df):,} rows")
     r = cfg["plausible_ranges"]
     for label, cols, (lo, hi) in (("LST is in deg C and plausible", [TARGET], r["lst_c"]),

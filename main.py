@@ -8,7 +8,7 @@ import time
 
 from src.config import load_config
 
-STAGES = ["download", "screen", "preprocess", "features", "validate", "eda", "train", "evaluate", "maps", "report"]
+STAGES = ["download", "screen", "preprocess", "features", "validate", "eda", "train", "evaluate", "compare", "maps", "report"]
 
 
 def run_stage(name, data_cfg, model_cfg, force):
@@ -38,6 +38,9 @@ def run_stage(name, data_cfg, model_cfg, force):
     elif name == "evaluate":
         from src.evaluation import evaluate
         evaluate.run(data_cfg, model_cfg)
+    elif name == "compare":
+        from src.evaluation import compare_scene_counts
+        compare_scene_counts.run(data_cfg)
     elif name == "maps":
         from src.visualization import temperature_maps
         temperature_maps.run(data_cfg, model_cfg)

@@ -33,9 +33,9 @@ def pattern_metrics(y, pred, scenes) -> dict:
                 pattern_r2=1 - ((pa - ya) ** 2).sum() / sst if sst > 0 else np.nan)
 
 
-def block_bootstrap(y, pred, blocks, n_boot: int, seed: int) -> dict:
-    """95% intervals for MAE and RMSE, resampling whole blocks not pixels."""
-    d = pd.DataFrame({"a": np.abs(np.asarray(pred, "float64") - np.asarray(y, "float64")), "b": np.asarray(blocks)})
+def cluster_bootstrap(y, pred, clusters, n_boot: int, seed: int) -> dict:
+    """95% intervals for MAE and RMSE, resampling whole clusters (blocks or dates), not pixels."""
+    d = pd.DataFrame({"a": np.abs(np.asarray(pred, "float64") - np.asarray(y, "float64")), "b": np.asarray(clusters)})
     d["s"] = d.a ** 2
     g = d.groupby("b").agg(a=("a", "sum"), s=("s", "sum"), n=("a", "size")).to_numpy()
     idx = np.random.default_rng(seed).integers(0, len(g), (n_boot, len(g)))

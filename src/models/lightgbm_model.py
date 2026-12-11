@@ -12,3 +12,13 @@ def fit(train, val, features, target, params, early_stopping_rounds, seed, featu
             callbacks=[lgb.early_stopping(early_stopping_rounds, verbose=False)])
     return FittedModel("lightgbm", est, features, feature_set,
                        {**params, "best_iteration": int(est.best_iteration_)})
+
+
+def refit(data, features, target, params, seed, feature_set) -> FittedModel:
+    """Fit on more data with the tree count already fixed, so no validation set is needed."""
+    params = dict(params)
+    params["n_estimators"] = params.pop("best_iteration")
+    est = lgb.LGBMRegressor(**params, random_state=seed, n_jobs=-1, verbosity=-1,
+                            deterministic=True, force_row_wise=True)
+    est.fit(data[features], data[target])
+    return FittedModel("lightgbm", est, features, feature_set, params)

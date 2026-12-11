@@ -22,6 +22,7 @@ LAND_COVER = {10: "#006400", 20: "#ffbb22", 30: "#ffff4c", 40: "#f096ff", 50: "#
               80: "#0064c8", 90: "#0096a0"}
 MODEL_LABELS = {"mean_baseline": "Mean baseline", "scene_mean_baseline": "Scene-mean baseline",
                 "linear_regression": "Linear regression", "random_forest": "Random Forest", "lightgbm": "LightGBM"}
+MODEL_LABELS |= {f"{k}_refit": f"{v}, refitted" for k, v in list(MODEL_LABELS.items())}
 
 plt.rcParams.update({
     "figure.dpi": 110, "savefig.dpi": 150, "savefig.bbox": "tight", "font.size": 9, "axes.titlesize": 10,

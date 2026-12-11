@@ -13,6 +13,7 @@ from src.config import METRICS, RAW, ROOT
 
 LABELS = {"mean_baseline": "Mean baseline", "scene_mean_baseline": "Scene-mean baseline",
           "linear_regression": "Linear regression", "random_forest": "Random Forest", "lightgbm": "LightGBM"}
+LABELS |= {f"{k}_refit": f"{v}, refitted" for k, v in list(LABELS.items())}
 DOCS = ["reports/final_report.md", "README.md"]
 
 
@@ -30,16 +31,16 @@ def _fmt(s, d=2):
 def _comparison(design):
     d = pd.read_csv(METRICS / "model_comparison.csv").query("design == @design")
     return pd.DataFrame({
-        "Model": [f"**{LABELS[m]}** (selected)" if s else LABELS[m] for m, s in zip(d["model"], d["selected"])],
+        "Model": [f"**{LABELS[m]}** (final)" if s else LABELS[m] for m, s in zip(d["model"], d["final"])],
         "MAE °C": _fmt(d["mae"]),
         "RMSE °C [95% CI]": [f"{r:.2f} [{a:.2f}, {b:.2f}]" for r, a, b in zip(d["rmse"], d["rmse_lo"], d["rmse_hi"])],
         "R²": _fmt(d["r2"]), "Bias °C": d["bias"].map("{:+.2f}".format), "Pattern R²": _fmt(d["pattern_r2"]),
         "MAE gain vs mean": [f"{c:+.2f} °C ({p:+.0f}%)" for c, p in zip(d["mae_gain_c"], d["mae_gain_pct"])]})
 
 
-def _selected_only(name):
+def _final_only(name):
     d = pd.read_csv(METRICS / f"{name}.csv")
-    return d.merge(pd.read_csv(METRICS / "model_comparison.csv").query("selected")[["design", "model"]])
+    return d.merge(pd.read_csv(METRICS / "model_comparison.csv").query("final")[["design", "model"]])
 
 
 def tables() -> dict[str, pd.DataFrame]:
@@ -47,8 +48,8 @@ def tables() -> dict[str, pd.DataFrame]:
     stats = pd.read_csv(METRICS / "eda_lst_by_scene.csv")
     inv = inv.merge(stats, on="date")
     split = pd.read_csv(METRICS / "split_counts.csv")
-    scene, cover = _selected_only("by_scene"), _selected_only("by_land_cover")
-    block = _selected_only("by_block")
+    scene, cover = _final_only("by_scene"), _final_only("by_land_cover")
+    block = _final_only("by_block")
     cover = cover[cover["n"] >= 500]
     imp = pd.read_csv(METRICS / "permutation_importance.csv")
     sel = json.loads((METRICS / "selected_models.json").read_text())

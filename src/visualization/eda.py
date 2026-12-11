@@ -14,12 +14,15 @@ def fig_scene_maps(cfg, grid):
     ids = [s["id"] for s in cfg["landsat"]["scenes"]]
     maps = [read_raster(PROCESSED / i / "surface_temperature_celsius.tif") for i in ids]
     vmin, vmax = st.robust_limits(*maps)
-    fig, axes = plt.subplots(2, 5, figsize=(13, 8.4), layout="constrained")
+    cols = 9
+    rows = -(-len(ids) // cols)
+    fig, axes = plt.subplots(rows, cols, figsize=(15, 2.75 * rows), layout="constrained", squeeze=False)
+    for ax in axes.flat[len(ids):]:
+        ax.axis("off")
     for ax, sid, m in zip(axes.flat, ids, maps):
         im = st.show_map(ax, m, grid, scene_date(sid), st.HEAT, vmin, vmax)
-    st.scale_bar(axes[1, 0])
     fig.colorbar(im, ax=axes, shrink=0.6, label="Land surface temperature (°C)", extend="both")
-    fig.suptitle("Landsat land surface temperature, all ten scenes on one colour scale", x=0.01, ha="left", weight="bold")
+    fig.suptitle(f"Landsat land surface temperature, all {len(ids)} scenes on one colour scale", x=0.01, ha="left", weight="bold")
     return st.save(fig, "eda_lst_by_scene")
 
 
@@ -54,10 +57,12 @@ def _boxes(ax, groups, labels, horizontal=False):
 
 def fig_scene_distributions(df):
     dates = sorted(df["date"].astype(str).unique())
-    fig, ax = plt.subplots(figsize=(10, 4))
+    means = df.groupby("date", observed=True)[TARGET].mean()
+    fig, ax = plt.subplots(figsize=(12, 4))
     _boxes(ax, [df.loc[df["date"] == d, TARGET].to_numpy() for d in dates], dates)
-    ax.set(ylabel="LST (°C)", title="Acquisition date shifts the whole distribution by up to 10 °C")
-    ax.text(0, -0.17, "Box: quartiles. Whiskers: 1st to 99th percentile.", transform=ax.transAxes, color=st.MUTED, fontsize=8)
+    ax.set(ylabel="LST (°C)", title=f"Scene means range from {means.min():.0f} to {means.max():.0f} °C depending on the date")
+    ax.tick_params(axis="x", rotation=60)
+    ax.text(0, -0.36, "Box: quartiles. Whiskers: 1st to 99th percentile.", transform=ax.transAxes, color=st.MUTED, fontsize=8)
     return st.save(fig, "eda_lst_distribution_by_scene")
 
 
@@ -91,6 +96,8 @@ def tables(df, cfg):
     feats = BANDS + INDICES + land_cover_features(cfg) + SEASON + WEATHER
     q = df.groupby("date", observed=True)[TARGET].describe(percentiles=[0.01, 0.25, 0.5, 0.75, 0.99])
     q.to_csv(METRICS / "eda_lst_by_scene.csv", float_format="%.3f")
+    # Quantiles and correlations use 2 million random rows to bound memory.
+    df = df.sample(min(len(df), 2_000_000), random_state=0)
     z = df[[TARGET, *feats]].describe().T[["min", "mean", "50%", "max", "std"]]
     z["missing"] = df[z.index].isna().sum()
     iqr = df[z.index].quantile(0.75) - df[z.index].quantile(0.25)
@@ -105,7 +112,8 @@ def tables(df, cfg):
 
 def run(cfg):
     grid = make_grid(cfg)
-    df = pd.read_parquet(DATASET)
+    df = pd.read_parquet(DATASET, columns=["scene_id", "date", "land_cover", TARGET, *BANDS, *INDICES,
+                                           *land_cover_features(cfg), *SEASON, *WEATHER])
     tables(df, cfg)
     fig_scene_maps(cfg, grid)
     fig_study_layers(cfg, grid, cfg["landsat"]["scenes"][0]["id"])
