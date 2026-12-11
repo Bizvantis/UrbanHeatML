@@ -42,7 +42,7 @@ def fig_triptych(layers, grid, limits, rlim, design, label, split_labels=None):
                            origin="upper", extent=st.extent_km(grid))
     fig.colorbar(a, ax=axes[:, :2], shrink=0.5, label="LST (°C)", extend="both", location="bottom", pad=0.02)
     fig.colorbar(r, ax=axes[:, 2], shrink=0.9, label="Residual (°C)", extend="both", location="bottom", pad=0.02)
-    note = ("Both dates were held out of training." if design == "temporal"
+    note = ("All dates shown were held out of training." if design == "temporal"
             else "Outlined blocks were held out; elsewhere the model saw nearby or identical pixels.")
     fig.suptitle(f"{design.capitalize()} model. {note}", x=0.01, ha="left", fontsize=10, color=st.MUTED)
     return st.save(fig, f"maps_{design}")

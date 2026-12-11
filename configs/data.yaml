@@ -76,7 +76,8 @@ landsat:
     - {id: LC08_L2SP_142051_20240920_02_T1, period: test}
 
   # Test dates drawn in the figures and web map. GeoTIFFs cover every test date.
-  map_scenes: [LC08_L2SP_142051_20240312_02_T1, LC09_L2SP_142051_20240811_02_T1]
+  # 31 May 2024 was added because it is the temporal model's worst date.
+  map_scenes: [LC08_L2SP_142051_20240312_02_T1, LC08_L2SP_142051_20240531_02_T1, LC09_L2SP_142051_20240811_02_T1]
 
   scaling:               # USGS Collection 2 Level-2 product guide
     reflectance: {scale: 0.0000275, offset: -0.2, valid_dn: [7273, 43636]}

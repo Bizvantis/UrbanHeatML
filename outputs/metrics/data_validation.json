@@ -2,7 +2,7 @@
   {
     "check": "rasters share CRS, transform, resolution, dimensions and extent",
     "passed": true,
-    "detail": "32 rasters; mismatched: []"
+    "detail": "83 rasters; mismatched: []"
   },
   {
     "check": "land cover holds only documented class codes",
@@ -12,22 +12,22 @@
   {
     "check": "features and target are finite",
     "passed": true,
-    "detail": "0 bad values in 3,139,729 rows"
+    "detail": "0 bad values in 8,474,508 rows"
   },
   {
     "check": "LST is in deg C and plausible",
     "passed": true,
-    "detail": "observed 26.280 to 60.809, allowed 5.0 to 75.0"
+    "detail": "observed 25.884 to 66.545, allowed 5.0 to 75.0"
   },
   {
     "check": "reflectance is in range",
     "passed": true,
-    "detail": "observed 0.000 to 0.970, allowed 0.0 to 1.0"
+    "detail": "observed 0.000 to 0.996, allowed 0.0 to 1.0"
   },
   {
     "check": "spectral indices are in range",
     "passed": true,
-    "detail": "observed -0.942 to 0.969, allowed -1.0 to 1.0"
+    "detail": "observed -0.996 to 0.991, allowed -1.0 to 1.0"
   },
   {
     "check": "land-cover fractions sum to 1",
@@ -87,6 +87,6 @@
   {
     "check": "combined: splits agree on both block and date",
     "passed": true,
-    "detail": "1,041,456 pixels used"
+    "detail": "2,337,273 pixels used"
   }
 ]

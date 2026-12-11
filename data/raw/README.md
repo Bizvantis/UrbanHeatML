@@ -1,6 +1,6 @@
 # Raw data
 
-Rasters here are not committed. Rebuild them with `python main.py download` (about 40 MB, no account needed).
+Rasters here are not committed. Rebuild them with `python main.py download` (about 100 MB, no account needed).
 
 | Source | What is stored | Licence |
 |---|---|---|

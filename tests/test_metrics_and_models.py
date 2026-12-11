@@ -34,6 +34,12 @@ def test_cluster_bootstrap_brackets_the_estimate():
     assert ci["mae_lo"] < m["mae"] < ci["mae_hi"]
 
 
+def test_paired_gain_is_negative_when_the_new_model_is_better():
+    from src.evaluation.compare_scene_counts import paired_gain
+    g = paired_gain([3.0, 2.0, 4.0], [2.0, 1.0, 3.0])
+    assert g["mae_change"] == g["lo"] == g["hi"] == -1.0 and g["dates_improved"] == 3
+
+
 def test_baselines():
     tr = pd.DataFrame({"scene_id": ["a", "a", "b", "b"], "B2": 0.1, "lst_c": [30.0, 32, 40, 42]})
     assert baseline.fit_mean(tr, "lst_c").predict(tr).tolist() == [36.0] * 4

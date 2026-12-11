@@ -4,41 +4,44 @@ Estimating satellite-derived **land surface temperature (LST)** across central C
 
 LST is the temperature of roofs, roads, soil and leaves as seen from orbit. It is **not** air temperature, and this project does not forecast weather.
 
-![Reference, prediction and residual on two unseen dates](outputs/figures/maps_temporal.png)
+![Reference, prediction and residual on three unseen dates](outputs/figures/maps_temporal.png)
 
 ## Results
 
-Ten Landsat 8/9 scenes (2021–2024), 3,139,729 valid pixels, 284 km². LightGBM had the best validation score in all three designs.
+All 27 clear Landsat 8/9 scenes from 2021–2024, 8,474,508 valid pixels, 284 km².
 
 **New places, known dates.** Whole ~2 km blocks held out, with a 300 m buffer.
 
 <!-- table:comparison_spatial -->
 | Model | MAE °C | RMSE °C [95% CI] | R² | Bias °C | Pattern R² | MAE gain vs mean |
 |---|---|---|---|---|---|---|
-| Mean baseline | 3.43 | 4.08 [3.84, 4.34] | -0.00 | -0.26 | 0.00 | +0.00 °C (+0%) |
-| Scene-mean baseline | 1.74 | 2.32 [1.93, 2.72] | 0.68 | -0.27 | 0.00 | +1.69 °C (+49%) |
-| Linear regression | 1.56 | 2.05 [1.83, 2.32] | 0.75 | -0.18 | 0.43 | +1.87 °C (+54%) |
-| Random Forest | 1.22 | 1.63 [1.41, 1.93] | 0.84 | -0.13 | 0.50 | +2.21 °C (+64%) |
-| **LightGBM** (selected) | 1.22 | 1.63 [1.41, 1.92] | 0.84 | -0.13 | 0.51 | +2.21 °C (+64%) |
+| Mean baseline | 4.04 | 5.00 [4.79, 5.24] | -0.00 | -0.30 | 0.00 | +0.00 °C (+0%) |
+| Scene-mean baseline | 1.78 | 2.37 [1.98, 2.77] | 0.77 | -0.29 | 0.00 | +2.27 °C (+56%) |
+| Linear regression | 1.82 | 2.43 [2.23, 2.65] | 0.76 | -0.19 | 0.42 | +2.22 °C (+55%) |
+| Random Forest | 1.25 | 1.68 [1.46, 1.94] | 0.89 | -0.13 | 0.50 | +2.79 °C (+69%) |
+| LightGBM | 1.24 | 1.67 [1.46, 1.93] | 0.89 | -0.13 | 0.50 | +2.80 °C (+69%) |
+| **LightGBM, refitted** (final) | 1.24 | 1.65 [1.45, 1.91] | 0.89 | -0.11 | 0.51 | +2.81 °C (+69%) |
 <!-- /table -->
 
-**Known places, new dates.** Trained on 2021–22, validated on 2023, tested on 2024.
+**Known places, new dates.** Trained on 2021–22, tuned on 2023, tested on nine 2024 dates.
 
 <!-- table:comparison_temporal -->
 | Model | MAE °C | RMSE °C [95% CI] | R² | Bias °C | Pattern R² | MAE gain vs mean |
 |---|---|---|---|---|---|---|
-| Mean baseline | 4.11 | 4.93 [4.79, 5.08] | -0.15 | -1.80 | 0.00 | +0.00 °C (+0%) |
-| Linear regression | 3.39 | 4.13 [3.98, 4.27] | 0.19 | -2.04 | 0.54 | +0.72 °C (+18%) |
-| Random Forest | 3.43 | 4.29 [4.15, 4.43] | 0.13 | -2.44 | 0.59 | +0.68 °C (+16%) |
-| **LightGBM** (selected) | 2.66 | 3.35 [3.19, 3.51] | 0.47 | -2.42 | 0.58 | +1.45 °C (+35%) |
+| Mean baseline | 4.37 | 5.33 [3.74, 7.05] | -0.02 | -0.67 | 0.00 | +0.00 °C (+0%) |
+| Linear regression | 2.40 | 3.01 [2.35, 3.63] | 0.68 | +0.04 | 0.40 | +1.97 °C (+45%) |
+| Random Forest | 2.96 | 3.70 [2.55, 4.80] | 0.51 | +1.13 | 0.50 | +1.41 °C (+32%) |
+| LightGBM | 3.10 | 3.77 [2.79, 4.81] | 0.49 | +0.76 | 0.48 | +1.26 °C (+29%) |
+| **Random Forest, refitted** (final) | 2.58 | 3.29 [2.25, 4.47] | 0.61 | +0.45 | 0.52 | +1.79 °C (+41%) |
 <!-- /table -->
 
 How to read this:
 
 - **It works for filling in unseen areas on a date it has seen.** Typical error is 1.2 °C.
-- **Much of the 0.84 R² is just knowing the date.** Predicting each date's average already scores 0.68. *Pattern R²* removes that effect: the model explains about half of the hot/cool pattern within a day.
-- **It is not reliable on new dates.** August 2024 was hotter than any training date, and the model ran 4.1 °C too cool. March 2024 was off by only 0.7 °C.
-- **The temporal result rests on two test dates.** The intervals reflect variation between blocks, not between dates.
+- **Much of the 0.89 R² is just knowing the date.** Predicting each date's average already scores 0.77. *Pattern R²* removes that effect: the model explains about half of the hot/cool pattern within a day.
+- **It is not reliable on new dates.** Typical error is 2.6 °C, and on 31 May 2024 it ran 6.1 °C too hot because it copied one unusually hot training date.
+- **Linear regression did better than the tree models on new dates.** Validation could not separate it from Random Forest, so this needs checking on fresh scenes.
+- **Going from 10 to 27 scenes did not clearly improve new-date accuracy.** It did make the test far more trustworthy.
 
 Full methods, breakdowns and limitations: [reports/final_report.md](reports/final_report.md). Zoomable map: open `outputs/maps/interactive_map.html` in a browser.
 
@@ -58,7 +61,7 @@ pytest
 
 In PowerShell, activate with `.venv\Scripts\Activate.ps1`. If the project sits in a synced folder such as OneDrive, create the environment somewhere else, or thousands of package files will be uploaded.
 
-A full run takes about 20 minutes on a 16-thread laptop CPU, mostly training. Stages can be run separately:
+A full run takes about 50 minutes on a 16-thread laptop CPU, mostly training. Keep the machine awake. Stages can be run separately:
 
 | Stage | What it does |
 |---|---|
@@ -68,8 +71,9 @@ A full run takes about 20 minutes on a 16-thread laptop CPU, mostly training. St
 | `features` | Build the pixel table and assign splits |
 | `validate` | 18 automated checks on grids, ranges, alignment and leakage; stops on failure |
 | `eda` | Exploratory figures and tables |
-| `train` | Fit baselines, tune Random Forest and LightGBM on validation data |
-| `evaluate` | Score the chosen models on test data |
+| `train` | Fit baselines, tune Random Forest and LightGBM on validation data, refit the winner |
+| `evaluate` | Score the models on test data |
+| `compare` | Compare the 10-scene and 27-scene models on the same 2024 dates |
 | `maps` | Export GeoTIFFs, figures and the web map |
 | `report` | Refresh the generated tables in this file and the report |
 
@@ -85,7 +89,7 @@ The first milestone scene was `LC08_L2SP_142051_20210216_02_T1` (16 February 202
 
 ```
 configs/        data.yaml (area, scenes, scaling, QA) and model.yaml (splits, tuning)
-data/           boundary, scene inventory, a 2,000-row sample; rasters are rebuilt, not committed
+data/           boundary, scene inventory, a 5,400-row sample; rasters are rebuilt, not committed
 src/data/       download, preprocess, validation, shared grid
 src/features/   spectral indices and the pixel table
 src/models/     baselines, random_forest, lightgbm_model, tuning, tracking

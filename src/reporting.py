@@ -50,7 +50,11 @@ def tables() -> dict[str, pd.DataFrame]:
     split = pd.read_csv(METRICS / "split_counts.csv")
     scene, cover = _final_only("by_scene"), _final_only("by_land_cover")
     block = _final_only("by_block")
-    cover = cover[cover["n"] >= 500]
+    cover = cover[(cover["n"] >= 500) & (cover["design"] != "combined")]
+    scene = scene[scene["design"] != "spatial"]
+    count = pd.read_csv(METRICS / "scene_count_comparison.csv").query("subset == 'all 2024 dates'")
+    gain = pd.read_csv(METRICS / "scene_count_gain.csv")
+    count = count.merge(gain, left_on=["design", "training"], right_on=["design", "after"], how="left")
     imp = pd.read_csv(METRICS / "permutation_importance.csv")
     sel = json.loads((METRICS / "selected_models.json").read_text())
     checks = json.loads((METRICS / "data_validation.json").read_text())
@@ -64,6 +68,12 @@ def tables() -> dict[str, pd.DataFrame]:
         "by_scene": pd.DataFrame({"Design": scene["design"], "Date": scene["group"], "MAE °C": _fmt(scene["mae"]),
                                   "RMSE °C": _fmt(scene["rmse"]), "R²": _fmt(scene["r2"]),
                                   "Bias °C": scene["bias"].map("{:+.2f}".format)}),
+        "scene_counts": pd.DataFrame({
+            "Design": count["design"], "Trained on": count["training"], "MAE °C": _fmt(count["mae"]), "RMSE °C": _fmt(count["rmse"]),
+            "R²": _fmt(count["r2"]), "Pattern R²": _fmt(count["pattern_r2"]),
+            "MAE change [95% CI]": ["–" if pd.isna(c) else f"{c:+.2f} [{a:+.2f}, {b:+.2f}]"
+                                    for c, a, b in zip(count["mae_change"], count["lo"], count["hi"])],
+            "Dates improved": ["–" if pd.isna(c) else f"{c:.0f} of {d:.0f}" for c, d in zip(count["dates_improved"], count["dates_y"])]}),
         "by_block": block.groupby("design", sort=False)["rmse"].describe()[["count", "min", "50%", "max"]].reset_index()
         .set_axis(["Design", "Test blocks", "Best RMSE °C", "Median RMSE °C", "Worst RMSE °C"], axis=1)
         .assign(**{"Test blocks": lambda d: d["Test blocks"].astype(int)}).round(2),

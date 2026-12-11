@@ -1,0 +1,19 @@
+design,training,subset,dates,n,mae,rmse,r2,bias,pattern_rmse,pattern_r2
+temporal,10 scenes (6 training dates),all 2024 dates,9,2808717,2.7566,3.4263,0.5798,-0.5234,1.7623,0.5315
+temporal,10 scenes (6 training dates),2 original test dates,2,627215,2.6599,3.3476,0.4685,-2.4240,1.5637,0.5839
+temporal,10 scenes (6 training dates),added test dates,7,2181502,2.7845,3.4486,0.6018,0.0230,1.8154,0.5185
+temporal,27 scenes (9 training dates),all 2024 dates,9,2808717,2.9597,3.7017,0.5095,1.1316,1.8223,0.4990
+temporal,27 scenes (9 training dates),2 original test dates,2,627215,1.3702,1.8361,0.8401,-0.2270,1.6838,0.5174
+temporal,27 scenes (9 training dates),added test dates,7,2181502,3.4167,4.0833,0.4417,1.5222,1.8602,0.4945
+temporal,"27 scenes, refitted (18 training dates)",all 2024 dates,9,2808717,2.5767,3.2931,0.6118,0.4480,1.7878,0.5178
+temporal,"27 scenes, refitted (18 training dates)",2 original test dates,2,627215,1.5760,2.0418,0.8023,-0.6281,1.5734,0.5786
+temporal,"27 scenes, refitted (18 training dates)",added test dates,7,2181502,2.8645,3.5726,0.5727,0.7574,1.8448,0.5028
+combined,10 scenes (6 training dates),all 2024 dates,9,614288,2.9016,3.6187,0.5099,-0.7024,1.7144,0.4559
+combined,10 scenes (6 training dates),2 original test dates,2,135919,2.8978,3.7348,0.3030,-2.4426,1.6087,0.4867
+combined,10 scenes (6 training dates),added test dates,7,478369,2.9026,3.5850,0.5504,-0.2080,1.7433,0.4478
+combined,27 scenes (9 training dates),all 2024 dates,9,614288,2.3602,2.9496,0.6744,-0.1380,1.9013,0.3308
+combined,27 scenes (9 training dates),2 original test dates,2,135919,2.0903,2.5853,0.6660,-0.5790,1.7497,0.3928
+combined,27 scenes (9 training dates),added test dates,7,478369,2.4369,3.0452,0.6756,-0.0127,1.9422,0.3147
+combined,"27 scenes, refitted (18 training dates)",all 2024 dates,9,614288,1.8752,2.3945,0.7854,-0.3199,1.7847,0.4103
+combined,"27 scenes, refitted (18 training dates)",2 original test dates,2,135919,1.6705,2.2033,0.7574,-0.8594,1.6733,0.4446
+combined,"27 scenes, refitted (18 training dates)",added test dates,7,478369,1.9334,2.4461,0.7907,-0.1666,1.8151,0.4014

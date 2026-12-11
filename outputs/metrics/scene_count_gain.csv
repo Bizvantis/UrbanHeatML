@@ -1,0 +1,5 @@
+design,before,after,mae_change,lo,hi,dates_improved,dates
+temporal,10 scenes (6 training dates),27 scenes (9 training dates),0.2015,-0.9168,1.4954,6,9
+temporal,10 scenes (6 training dates),"27 scenes, refitted (18 training dates)",-0.1866,-1.1837,1.0679,5,9
+combined,10 scenes (6 training dates),27 scenes (9 training dates),-0.5389,-1.6619,0.6122,6,9
+combined,10 scenes (6 training dates),"27 scenes, refitted (18 training dates)",-1.0238,-2.0953,0.0103,6,9
