@@ -86,7 +86,9 @@ def fig_index_relationships(df):
     for ax, c in zip(axes, INDICES):
         lo, hi = np.percentile(s[c], [0.5, 99.5])
         hb = ax.hexbin(s[c], anomaly, gridsize=55, bins="log", cmap=st.DENSITY, mincnt=1, extent=(lo, hi, -10, 10))
-        ax.set(xlabel=c.upper(), title=f"{c.upper()}: r = {np.corrcoef(s[c], anomaly)[0, 1]:.2f}")
+        # Scene means removed from both sides, as in eda_correlations.csv.
+        within = s[c] - s.groupby("scene_id", observed=True)[c].transform("mean")
+        ax.set(xlabel=c.upper(), title=f"{c.upper()}: within-scene r = {np.corrcoef(within, anomaly)[0, 1]:.2f}")
     axes[0].set_ylabel("LST minus scene mean (°C)")
     fig.colorbar(hb, ax=axes, label="Pixels per cell (log scale)")
     return st.save(fig, "eda_indices_vs_lst")
