@@ -13,11 +13,24 @@ Ten Landsat 8/9 scenes (2021–2024), 3,139,729 valid pixels, 284 km². LightGBM
 **New places, known dates.** Whole ~2 km blocks held out, with a 300 m buffer.
 
 <!-- table:comparison_spatial -->
+| Model | MAE °C | RMSE °C [95% CI] | R² | Bias °C | Pattern R² | MAE gain vs mean |
+|---|---|---|---|---|---|---|
+| Mean baseline | 3.43 | 4.08 [3.84, 4.34] | -0.00 | -0.26 | 0.00 | +0.00 °C (+0%) |
+| Scene-mean baseline | 1.74 | 2.32 [1.93, 2.72] | 0.68 | -0.27 | 0.00 | +1.69 °C (+49%) |
+| Linear regression | 1.56 | 2.05 [1.83, 2.32] | 0.75 | -0.18 | 0.43 | +1.87 °C (+54%) |
+| Random Forest | 1.22 | 1.63 [1.41, 1.93] | 0.84 | -0.13 | 0.50 | +2.21 °C (+64%) |
+| **LightGBM** (selected) | 1.22 | 1.63 [1.41, 1.92] | 0.84 | -0.13 | 0.51 | +2.21 °C (+64%) |
 <!-- /table -->
 
 **Known places, new dates.** Trained on 2021–22, validated on 2023, tested on 2024.
 
 <!-- table:comparison_temporal -->
+| Model | MAE °C | RMSE °C [95% CI] | R² | Bias °C | Pattern R² | MAE gain vs mean |
+|---|---|---|---|---|---|---|
+| Mean baseline | 4.11 | 4.93 [4.79, 5.08] | -0.15 | -1.80 | 0.00 | +0.00 °C (+0%) |
+| Linear regression | 3.39 | 4.13 [3.98, 4.27] | 0.19 | -2.04 | 0.54 | +0.72 °C (+18%) |
+| Random Forest | 3.43 | 4.29 [4.15, 4.43] | 0.13 | -2.44 | 0.59 | +0.68 °C (+16%) |
+| **LightGBM** (selected) | 2.66 | 3.35 [3.19, 3.51] | 0.47 | -2.42 | 0.58 | +1.45 °C (+35%) |
 <!-- /table -->
 
 How to read this:

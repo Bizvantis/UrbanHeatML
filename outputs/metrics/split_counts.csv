@@ -1,0 +1,12 @@
+design,split,pixels,scenes,blocks
+spatial,buffer,546265,10,64
+spatial,test,682982,10,17
+spatial,train,1308164,10,50
+spatial,val,602318,10,17
+temporal,test,627215,2,85
+temporal,train,1881313,6,85
+temporal,val,631201,2,85
+combined,test,135919,2,17
+combined,train,784412,6,50
+combined,unused,2098273,10,85
+combined,val,121125,2,17

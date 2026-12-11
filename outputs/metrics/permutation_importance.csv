@@ -1,0 +1,73 @@
+design,model,kind,name,rmse_increase,std
+spatial,lightgbm,feature,sun_elevation,2.4926,0.0095
+spatial,lightgbm,feature,ndbi,0.4852,0.0015
+spatial,lightgbm,feature,doy_sin,0.4261,0.0020
+spatial,lightgbm,feature,doy_cos,0.2046,0.0009
+spatial,lightgbm,feature,B4,0.1180,0.0023
+spatial,lightgbm,feature,lc_built,0.1068,0.0012
+spatial,lightgbm,feature,B2,0.0768,0.0003
+spatial,lightgbm,feature,era5_t2m_c,0.0614,0.0017
+spatial,lightgbm,feature,lc_tree,0.0332,0.0009
+spatial,lightgbm,feature,B6,0.0315,0.0008
+spatial,lightgbm,feature,ndwi,0.0306,0.0010
+spatial,lightgbm,feature,B5,0.0287,0.0008
+spatial,lightgbm,feature,B3,0.0250,0.0002
+spatial,lightgbm,feature,lc_grass,0.0220,0.0004
+spatial,lightgbm,feature,ndvi,0.0179,0.0005
+spatial,lightgbm,feature,era5_dewpoint_c,0.0136,0.0006
+spatial,lightgbm,feature,lc_water,0.0117,0.0004
+spatial,lightgbm,feature,lc_crop,0.0051,0.0002
+spatial,lightgbm,feature,lc_wetland,0.0008,0.0001
+spatial,lightgbm,feature,lc_shrub,0.0000,0.0000
+spatial,lightgbm,feature,lc_bare,-0.0013,0.0004
+spatial,lightgbm,group,scene context (season + weather),3.7139,0.0041
+spatial,lightgbm,group,spectral (bands + indices),1.0059,0.0033
+spatial,lightgbm,group,land cover,0.2110,0.0019
+temporal,lightgbm,feature,sun_elevation,2.2042,0.0022
+temporal,lightgbm,feature,doy_cos,0.2985,0.0016
+temporal,lightgbm,feature,ndbi,0.1831,0.0017
+temporal,lightgbm,feature,doy_sin,0.0482,0.0002
+temporal,lightgbm,feature,lc_tree,0.0236,0.0003
+temporal,lightgbm,feature,B2,0.0085,0.0001
+temporal,lightgbm,feature,lc_water,0.0046,0.0002
+temporal,lightgbm,feature,B3,0.0028,0.0001
+temporal,lightgbm,feature,ndvi,0.0018,0.0001
+temporal,lightgbm,feature,ndwi,0.0016,0.0001
+temporal,lightgbm,feature,lc_wetland,0.0008,0.0000
+temporal,lightgbm,feature,lc_bare,0.0007,0.0000
+temporal,lightgbm,feature,era5_dewpoint_c,0.0007,0.0000
+temporal,lightgbm,feature,lc_grass,0.0005,0.0000
+temporal,lightgbm,feature,lc_shrub,0.0000,0.0000
+temporal,lightgbm,feature,lc_crop,-0.0017,0.0000
+temporal,lightgbm,feature,B4,-0.0058,0.0005
+temporal,lightgbm,feature,B6,-0.0229,0.0005
+temporal,lightgbm,feature,B5,-0.0472,0.0003
+temporal,lightgbm,feature,era5_t2m_c,-0.0785,0.0003
+temporal,lightgbm,feature,lc_built,-0.0966,0.0005
+temporal,lightgbm,group,scene context (season + weather),2.5966,0.0078
+temporal,lightgbm,group,spectral (bands + indices),0.4125,0.0028
+temporal,lightgbm,group,land cover,-0.0621,0.0007
+combined,lightgbm,feature,sun_elevation,1.8144,0.0043
+combined,lightgbm,feature,doy_cos,0.1895,0.0005
+combined,lightgbm,feature,ndbi,0.1166,0.0006
+combined,lightgbm,feature,lc_tree,0.0281,0.0009
+combined,lightgbm,feature,doy_sin,0.0278,0.0001
+combined,lightgbm,feature,era5_dewpoint_c,0.0196,0.0001
+combined,lightgbm,feature,ndvi,0.0056,0.0001
+combined,lightgbm,feature,ndwi,0.0032,0.0001
+combined,lightgbm,feature,lc_grass,0.0028,0.0001
+combined,lightgbm,feature,lc_water,0.0016,0.0001
+combined,lightgbm,feature,lc_shrub,0.0000,0.0000
+combined,lightgbm,feature,lc_wetland,-0.0005,0.0000
+combined,lightgbm,feature,lc_bare,-0.0008,0.0001
+combined,lightgbm,feature,B2,-0.0033,0.0002
+combined,lightgbm,feature,lc_crop,-0.0049,0.0001
+combined,lightgbm,feature,B5,-0.0195,0.0002
+combined,lightgbm,feature,B3,-0.0269,0.0002
+combined,lightgbm,feature,B6,-0.0393,0.0003
+combined,lightgbm,feature,B4,-0.0629,0.0004
+combined,lightgbm,feature,lc_built,-0.1021,0.0006
+combined,lightgbm,feature,era5_t2m_c,-0.1714,0.0005
+combined,lightgbm,group,scene context (season + weather),1.8763,0.0045
+combined,lightgbm,group,spectral (bands + indices),0.0135,0.0032
+combined,lightgbm,group,land cover,-0.0705,0.0008

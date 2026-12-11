@@ -1,0 +1,133 @@
+{
+  "spatial": {
+    "selected": "lightgbm",
+    "models": {
+      "mean_baseline": {
+        "feature_set": "none",
+        "params": {},
+        "val_rmse": 4.3256
+      },
+      "scene_mean_baseline": {
+        "feature_set": "none",
+        "params": {},
+        "val_rmse": 2.498
+      },
+      "linear_regression": {
+        "feature_set": "core_season_weather",
+        "params": {},
+        "val_rmse": 2.2361
+      },
+      "random_forest": {
+        "feature_set": "core_season",
+        "params": {
+          "n_estimators": 100,
+          "max_depth": null,
+          "min_samples_leaf": 20,
+          "max_features": 0.33
+        },
+        "val_rmse": 1.7376
+      },
+      "lightgbm": {
+        "feature_set": "core_season_weather",
+        "params": {
+          "n_estimators": 3000,
+          "learning_rate": 0.05,
+          "num_leaves": 31,
+          "max_depth": -1,
+          "min_child_samples": 500,
+          "subsample": 0.8,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_lambda": 1.0,
+          "reg_alpha": 0.0,
+          "best_iteration": 1022
+        },
+        "val_rmse": 1.7265
+      }
+    }
+  },
+  "temporal": {
+    "selected": "lightgbm",
+    "models": {
+      "mean_baseline": {
+        "feature_set": "none",
+        "params": {},
+        "val_rmse": 4.2096
+      },
+      "linear_regression": {
+        "feature_set": "core_season_weather",
+        "params": {},
+        "val_rmse": 2.3305
+      },
+      "random_forest": {
+        "feature_set": "core_season_weather",
+        "params": {
+          "n_estimators": 100,
+          "max_depth": null,
+          "min_samples_leaf": 20,
+          "max_features": 0.5
+        },
+        "val_rmse": 2.3181
+      },
+      "lightgbm": {
+        "feature_set": "core_season_weather",
+        "params": {
+          "n_estimators": 3000,
+          "learning_rate": 0.05,
+          "num_leaves": 15,
+          "max_depth": 4,
+          "min_child_samples": 100,
+          "subsample": 0.8,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_lambda": 10.0,
+          "reg_alpha": 0.0,
+          "best_iteration": 85
+        },
+        "val_rmse": 2.3004
+      }
+    }
+  },
+  "combined": {
+    "selected": "lightgbm",
+    "models": {
+      "mean_baseline": {
+        "feature_set": "none",
+        "params": {},
+        "val_rmse": 4.1919
+      },
+      "linear_regression": {
+        "feature_set": "core_season_weather",
+        "params": {},
+        "val_rmse": 2.3973
+      },
+      "random_forest": {
+        "feature_set": "core_season_weather",
+        "params": {
+          "n_estimators": 100,
+          "max_depth": null,
+          "min_samples_leaf": 200,
+          "max_features": 0.33
+        },
+        "val_rmse": 2.437
+      },
+      "lightgbm": {
+        "feature_set": "core_season_weather",
+        "params": {
+          "n_estimators": 3000,
+          "learning_rate": 0.05,
+          "num_leaves": 127,
+          "max_depth": -1,
+          "min_child_samples": 100,
+          "subsample": 0.8,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_lambda": 1.0,
+          "reg_alpha": 0.0,
+          "best_iteration": 37
+        },
+        "val_rmse": 2.3906
+      }
+    }
+  }
+}

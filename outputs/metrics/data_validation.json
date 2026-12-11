@@ -1,0 +1,92 @@
+[
+  {
+    "check": "rasters share CRS, transform, resolution, dimensions and extent",
+    "passed": true,
+    "detail": "32 rasters; mismatched: []"
+  },
+  {
+    "check": "land cover holds only documented class codes",
+    "passed": true,
+    "detail": "[10, 20, 30, 40, 50, 60, 80, 90]"
+  },
+  {
+    "check": "features and target are finite",
+    "passed": true,
+    "detail": "0 bad values in 3,139,729 rows"
+  },
+  {
+    "check": "LST is in deg C and plausible",
+    "passed": true,
+    "detail": "observed 26.280 to 60.809, allowed 5.0 to 75.0"
+  },
+  {
+    "check": "reflectance is in range",
+    "passed": true,
+    "detail": "observed 0.000 to 0.970, allowed 0.0 to 1.0"
+  },
+  {
+    "check": "spectral indices are in range",
+    "passed": true,
+    "detail": "observed -0.942 to 0.969, allowed -1.0 to 1.0"
+  },
+  {
+    "check": "land-cover fractions sum to 1",
+    "passed": true,
+    "detail": "1.0000 to 1.0000"
+  },
+  {
+    "check": "no duplicate pixel-scene samples",
+    "passed": true,
+    "detail": "0 duplicates"
+  },
+  {
+    "check": "features and target match the rasters at their coordinates",
+    "passed": true,
+    "detail": "largest difference 0.00e+00"
+  },
+  {
+    "check": "spatial: train and val share no blocks",
+    "passed": true,
+    "detail": "0 shared"
+  },
+  {
+    "check": "spatial: train pixels are more than 300 m from val",
+    "passed": true,
+    "detail": "nearest 301 m"
+  },
+  {
+    "check": "spatial: train and test share no blocks",
+    "passed": true,
+    "detail": "0 shared"
+  },
+  {
+    "check": "spatial: train pixels are more than 300 m from test",
+    "passed": true,
+    "detail": "nearest 301 m"
+  },
+  {
+    "check": "spatial: val and test share no blocks",
+    "passed": true,
+    "detail": "0 shared"
+  },
+  {
+    "check": "spatial: val pixels are more than 300 m from test",
+    "passed": true,
+    "detail": "nearest 301 m"
+  },
+  {
+    "check": "temporal: every scene is in exactly one split",
+    "passed": true,
+    "detail": "max splits per scene 1"
+  },
+  {
+    "check": "temporal: train, val and test dates are strictly ordered",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "check": "combined: splits agree on both block and date",
+    "passed": true,
+    "detail": "1,041,456 pixels used"
+  }
+]
