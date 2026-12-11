@@ -1,0 +1,51 @@
+# Split, training and tuning configuration.
+seed: 42
+
+splits:
+  spatial:
+    block_size_m: 1980      # ~2 km; a multiple of the 30 m pixel
+    fractions: {train: 0.6, val: 0.2, test: 0.2}
+    buffer_m: 300           # ~3 native thermal pixels between splits
+    seed: 42
+
+training:
+  # Training pixels drawn per scene. Neighbouring pixels are highly redundant,
+  # and equal counts stop one date dominating. Val/test always use every pixel.
+  max_train_pixels_per_scene: 20000
+  selection_metric: rmse
+
+models:
+  random_forest:
+    defaults: {n_estimators: 100, max_depth: null, min_samples_leaf: 20, max_features: 0.5}
+    grid:
+      - {min_samples_leaf: 20, max_features: 0.33}
+      - {min_samples_leaf: 20, max_features: 0.75}
+      - {min_samples_leaf: 60, max_features: 0.33}
+      - {min_samples_leaf: 60, max_features: 0.5}
+      - {min_samples_leaf: 200, max_features: 0.33}
+      - {min_samples_leaf: 200, max_features: 0.5}
+      - {min_samples_leaf: 20, max_depth: 12}
+      - {min_samples_leaf: 60, max_depth: 8}
+  lightgbm:
+    # n_estimators is an upper bound; early stopping on validation picks the count.
+    defaults: {n_estimators: 3000, learning_rate: 0.05, num_leaves: 63, max_depth: -1,
+               min_child_samples: 100, subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.8,
+               reg_lambda: 1.0, reg_alpha: 0.0}
+    early_stopping_rounds: 100
+    grid:
+      - {num_leaves: 15}
+      - {num_leaves: 31}
+      - {num_leaves: 127}
+      - {num_leaves: 31, min_child_samples: 500}
+      - {num_leaves: 63, min_child_samples: 500}
+      - {num_leaves: 31, colsample_bytree: 0.5, reg_lambda: 10.0}
+      - {num_leaves: 63, colsample_bytree: 0.5, reg_lambda: 10.0}
+      - {num_leaves: 15, max_depth: 4, reg_lambda: 10.0}
+      - {learning_rate: 0.02, num_leaves: 31, colsample_bytree: 0.5}
+      - {learning_rate: 0.02, num_leaves: 63, min_child_samples: 500}
+
+evaluation:
+  bootstrap_samples: 2000
+  permutation_repeats: 5
+  permutation_max_rows: 100000
+  min_block_pixels: 500     # blocks below this are left out of the per-block table

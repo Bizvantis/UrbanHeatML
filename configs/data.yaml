@@ -1,0 +1,97 @@
+# Data configuration. Everything that defines *which* data is used lives here.
+
+study_area:
+  name: Central Chennai study section
+  # Hand-drawn analysis section, NOT an official administrative boundary.
+  # The eastern edge runs roughly 300 m inland of the coast so that open sea
+  # (trivially cool, easy to predict) neither enters nor mixes into the samples.
+  polygon_lonlat:
+    - [80.1600, 12.9400]
+    - [80.2573, 12.9400]
+    - [80.2610, 12.9600]
+    - [80.2653, 12.9800]
+    - [80.2702, 13.0000]
+    - [80.2754, 13.0200]
+    - [80.2788, 13.0400]
+    - [80.2842, 13.0600]
+    - [80.2870, 13.0800]
+    - [80.2900, 13.1000]
+    - [80.2960, 13.1200]
+    - [80.2963, 13.1400]
+    - [80.1600, 13.1400]
+    - [80.1600, 12.9400]
+  boundary_file: data/chennai_boundary.geojson
+
+grid:
+  crs: EPSG:32644        # UTM 44N, the native CRS of Landsat path/row 142/051
+  resolution: 30.0
+  origin_offset: 15.0    # Landsat pixel edges fall on 30*k + 15 m
+
+landsat:
+  stac_search: https://planetarycomputer.microsoft.com/api/stac/v1/search
+  token_url: https://planetarycomputer.microsoft.com/api/sas/v1/token/landsat-c2-l2
+  collection: landsat-c2-l2
+  # STAC asset key -> short name. Thermal/emissivity/atmospheric layers are
+  # inputs to the ST product itself, so they are deliberately not predictors.
+  reflectance_assets: {blue: B2, green: B3, red: B4, nir08: B5, swir16: B6}
+  st_asset: lwir11
+  st_uncertainty_asset: qa
+  qa_assets: [qa_pixel, qa_radsat]
+
+  screening:             # candidate rule, evaluated inside the study area
+    datetime: 2021-01-01/2024-12-31
+    max_scene_cloud_cover: 30
+    tier: T1
+    min_clear_fraction: 0.95
+
+  # Ten scenes passing the rule above, chosen for seasonal spread. `period`
+  # drives the temporal holdout: earlier = train, later = val, latest = test.
+  scenes:
+    - {id: LC08_L2SP_142051_20210216_02_T1, period: train}
+    - {id: LC08_L2SP_142051_20210421_02_T1, period: train}
+    - {id: LC08_L2SP_142051_20210726_02_T1, period: train}
+    - {id: LC08_L2SP_142051_20211014_02_T1, period: train}
+    - {id: LC09_L2SP_142051_20220331_02_T1, period: train}
+    - {id: LC08_L2SP_142051_20220526_02_T1, period: train}
+    - {id: LC09_L2SP_142051_20230302_02_T1, period: val}
+    - {id: LC09_L2SP_142051_20230809_02_T1, period: val}
+    - {id: LC08_L2SP_142051_20240312_02_T1, period: test}
+    - {id: LC09_L2SP_142051_20240811_02_T1, period: test}
+
+  scaling:               # USGS Collection 2 Level-2 product guide
+    reflectance: {scale: 0.0000275, offset: -0.2, valid_dn: [7273, 43636]}
+    surface_temperature: {scale: 0.00341802, offset: 149.0, valid_dn: [293, 65535]}
+    st_uncertainty: {scale: 0.01, nodata: -9999}
+
+  quality:
+    # QA_PIXEL bits: 0 fill, 1 dilated cloud, 2 cirrus, 3 cloud, 4 shadow, 5 snow
+    qa_pixel_reject_bits: {fill: 0, dilated_cloud: 1, cirrus: 2, cloud: 3, cloud_shadow: 4, snow: 5}
+    qa_radsat_reject_bits: [1, 2, 3, 4, 5]   # saturation in B2..B6
+    max_st_uncertainty_k: 8.0                # safety net; rejects nothing in the chosen scenes
+
+worldcover:
+  url: https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N12E078_Map.tif
+  year: 2021
+  classes:
+    10: tree
+    20: shrub
+    30: grass
+    40: crop
+    50: built
+    60: bare
+    80: water
+    90: wetland
+
+weather:                 # optional regional context: one value set per scene
+  url: https://archive-api.open-meteo.com/v1/archive
+  model: era5_land
+  latitude: 13.05
+  longitude: 80.20
+  overpass_hour_utc: 5   # overpass is ~04:58 UTC
+  # Only 2 m temperature and dew point: the endpoint returns null ERA5-Land wind
+  # and precipitation for every grid cell tried around Chennai.
+
+plausible_ranges:        # used by the automated checks
+  lst_c: [5.0, 75.0]
+  reflectance: [0.0, 1.0]
+  index: [-1.0, 1.0]

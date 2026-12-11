@@ -1,0 +1,20 @@
+# Environments and caches
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Raw and processed rasters are rebuilt by `python main.py download preprocess features`
+data/raw/**
+!data/raw/scene_inventory.csv
+!data/raw/grid.json
+!data/raw/era5_land/
+!data/raw/era5_land/scene_weather.csv
+!data/raw/README.md
+data/processed/
+
+# Local experiment store and model binaries; experiments/runs.csv stays tracked
+experiments/mlflow.db*
+experiments/mlartifacts/
+experiments/models/
+mlruns/
