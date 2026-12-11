@@ -54,6 +54,7 @@ def tables() -> dict[str, pd.DataFrame]:
     scene = scene[scene["design"] != "spatial"]
     count = pd.read_csv(METRICS / "scene_count_comparison.csv").query("subset == 'all 2024 dates'")
     gain = pd.read_csv(METRICS / "scene_count_gain.csv")
+    future = pd.read_csv(METRICS / "future_test_summary.csv")
     count = count.merge(gain, left_on=["design", "training"], right_on=["design", "after"], how="left")
     imp = pd.read_csv(METRICS / "permutation_importance.csv")
     sel = json.loads((METRICS / "selected_models.json").read_text())
@@ -74,6 +75,11 @@ def tables() -> dict[str, pd.DataFrame]:
             "MAE change [95% CI]": ["–" if pd.isna(c) else f"{c:+.2f} [{a:+.2f}, {b:+.2f}]"
                                     for c, a, b in zip(count["mae_change"], count["lo"], count["hi"])],
             "Dates improved": ["–" if pd.isna(c) else f"{c:.0f} of {d:.0f}" for c, d in zip(count["dates_improved"], count["dates_y"])]}),
+        "future_test": pd.DataFrame({
+            "Model": [LABELS[m] for m in future["model"]], "Mean MAE per date °C": _fmt(future["mean_date_mae"]),
+            "MAE °C [95% CI]": [f"{m:.2f} [{a:.2f}, {b:.2f}]" for m, a, b in zip(future["mae"], future["mae_lo"], future["mae_hi"])],
+            "RMSE °C": _fmt(future["rmse"]), "R²": _fmt(future["r2"]), "Bias °C": future["bias"].map("{:+.2f}".format),
+            "Pattern R²": _fmt(future["pattern_r2"])}),
         "by_block": block.groupby("design", sort=False)["rmse"].describe()[["count", "min", "50%", "max"]].reset_index()
         .set_axis(["Design", "Test blocks", "Best RMSE °C", "Median RMSE °C", "Worst RMSE °C"], axis=1)
         .assign(**{"Test blocks": lambda d: d["Test blocks"].astype(int)}).round(2),

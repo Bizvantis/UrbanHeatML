@@ -6,9 +6,9 @@ The project estimates Landsat land surface temperature (LST) at 30 m over a 284 
 
 1. **New places, known dates:** LightGBM reaches MAE 1.24 °C, RMSE 1.65 °C and R² 0.89 on held-out blocks. Random Forest is effectively tied.
 2. **That R² overstates the skill.** Guessing each date's mean already gives R² 0.77. Against that fairer baseline, LightGBM cuts RMSE by 30% (2.37 to 1.65 °C) and explains about half of the within-day spatial pattern (pattern R² 0.51).
-3. **New dates remain much harder.** Across nine unseen 2024 dates the final model has MAE 2.58 °C (95% interval 1.77 to 3.68) and R² 0.61. Its worst date is wrong by 6.1 °C on average.
+3. **New dates remain much harder.** On 17 dates from 2025–2026, scored once with the model already frozen, MAE is 2.22 °C (95% interval 1.64 to 2.92) and R² 0.65. This is the best estimate of new-date accuracy. The earlier nine-date 2024 test gave 2.58 °C.
 4. **More dates helped less than hoped.** On the same 2024 dates, going from 10 to 27 scenes changed temporal MAE by −0.19 °C, with an interval from −1.18 to +1.07. That is not a demonstrated improvement.
-5. **Simple models cope better with new dates.** Linear regression beat both tree models on 2024. In the combined design, where validation chose it, it reached MAE 1.88 °C.
+5. **Neither linear regression nor Random Forest is shown to be better on new dates.** Linear regression looked better on 2024, but on 2025–2026 the difference was −0.07 °C, with an interval from −0.73 to +0.42. Both miss badly on largely the same days, because season alone cannot say how hot a particular day is.
 6. **The reference is a satellite product, not ground truth.** Results describe agreement with Landsat LST. No ground measurements were used.
 
 The model is usable for filling gaps or comparing areas on dates it was trained on. It should not be used to estimate absolute temperature on a new date.
@@ -210,7 +210,7 @@ Blocks are 1.98 km squares assigned at random with a fixed seed. Training pixels
 
 **The three designs are not directly comparable**, because each selected a different model. The combined design scores better than the temporal one mainly because its final model is linear, not because the task is easier.
 
-**The temporal choice was a near coin-toss.** Random Forest beat linear regression on validation by 0.001 °C RMSE, then lost to it on test (3.70 against 3.01 °C, both before refitting). Switching to linear regression now would mean choosing a model on test data, so the reported final model stays as validation picked it. Section 9 says how to settle this properly.
+**The temporal choice was a near coin-toss.** Random Forest beat linear regression on validation by 0.001 °C RMSE, then lost to it on test (3.70 against 3.01 °C, both before refitting). Switching to linear regression now would mean choosing a model on test data, so the reported final model stays as validation picked it. Section 8 reports a fresh test of exactly this question.
 
 ### By date (final model, designs with new dates)
 
@@ -237,7 +237,7 @@ Blocks are 1.98 km squares assigned at random with a fixed seed. Training pixels
 | combined | 2024-09-20 | 3.36 | 3.70 | -1.73 | -3.32 |
 <!-- /table -->
 
-Errors on new dates are mostly one offset shared by the whole scene. The largest shows why tree models struggle here. For **31 May 2024** the Random Forest predicted a mean of 53.0 °C against an actual 46.9 °C. Its closest match in sun elevation is 3 June 2022, whose mean was also 53.0 °C, so the model in effect copied that scene. Refitting without it, as a diagnostic only, moves the prediction to 46.0 °C. One unusual scene set the answer. Linear regression averages over all dates and was off by less than 0.1 °C that day in the combined design.
+Errors on new dates are mostly one offset shared by the whole scene. The largest shows one way a tree model can fail. For **31 May 2024** the Random Forest predicted a mean of 53.0 °C against an actual 46.9 °C. Its closest match in sun elevation is 3 June 2022, whose mean was also 53.0 °C, so the model in effect copied that scene. Refitting without it, as a diagnostic only, moves the prediction to 46.0 °C. One unusual scene set the answer. Linear regression averages over all dates and was off by less than 0.1 °C that day in the combined design.
 
 Negative R² values mean that the day's own average would have been a better guess than the model.
 
@@ -330,28 +330,54 @@ Both versions are scored here on the same nine 2024 dates. Negative MAE change i
 - **The evaluation itself is the clearest improvement.** Nine test dates exposed the 31 May failure, which two dates could not.
 - **New places: no real change.** MAE was 1.22 °C and is now 1.24 °C. R² rose from 0.84 to 0.89 only because the dates now span a wider temperature range. Pattern R² is 0.51 in both.
 
-## 8. Limitations
+## 8. One-shot test on 2025–2026
+
+The 2024 results hinted that linear regression handles new dates better than the Random Forest that validation had picked. 2024 data suggested the idea, so it could not also confirm it. This section tests it on dates that had not been used.
+
+**Protocol.** Everything was fixed in `configs/future_test.yaml` and committed (acc9e68) before any 2025–2026 scene was downloaded: both models, the scene rule, the metric and the decision rule. Both models were trained on the same 360,000 pixels from 2021–2023. All 17 scenes that passed the rule were used, and the test was run once.
+
+<!-- table:future_test -->
+| Model | Mean MAE per date °C | MAE °C [95% CI] | RMSE °C | R² | Bias °C | Pattern R² |
+|---|---|---|---|---|---|---|
+| Mean baseline | 4.13 | 4.13 [3.15, 5.24] | 5.05 | -0.02 | +0.66 | 0.00 |
+| Random Forest, refitted | 2.22 | 2.22 [1.64, 2.92] | 2.96 | 0.65 | +0.90 | 0.45 |
+| Linear regression, refitted | 2.15 | 2.15 [1.66, 2.78] | 2.85 | 0.68 | +0.77 | 0.41 |
+<!-- /table -->
+
+**Decision: unresolved.** Linear regression's MAE was lower by 0.07 °C per date, but the interval runs from −0.73 to +0.42 and includes zero. It was better on 7 of 17 dates. Under the pre-set rule this does not justify changing the model, so Random Forest stays.
+
+![Error by date](../outputs/figures/future_test_by_date.png)
+
+The observations below were made after scoring. They explain the result and are not further tests.
+
+- **One date carries the average.** On 3 June 2025 Random Forest was 5.7 °C too hot. That date has the same sun elevation as the unusual 3 June 2022 training scene, so the failure from section 6 repeated. Over the other 16 dates, Random Forest was better by 0.20 °C on average.
+- **Both models miss on similar days.** 29 July 2025 averaged 40.1 °C and 6 August 2025 averaged 46.4 °C, eight days apart. Season features are nearly identical for the two, so no model using only season can get both right.
+- **On a typical date, error is under 2 °C.** Median MAE was 1.66 °C for Random Forest and 1.75 °C for linear regression. A few bad days raise the averages.
+- **The missing information is most likely the state of the day**, such as recent rain or wind. That is a hypothesis, not something this test shows. Choosing a different model cannot supply it.
+
+## 9. Limitations
 
 1. **No independent ground truth.** Landsat LST has its own error: the product's median uncertainty for these scenes is 2.0 to 3.8 K, larger than the model's spatial MAE.
 2. **Some circularity.** The LST product's emissivity is adjusted using vegetation derived from the same scene's reflectance, so predictors and target are not fully independent.
-3. **Still few dates.** Nine test dates give wide intervals, and all come from one year.
-4. **Two test dates were reused** from the first version (section 5).
+3. **Still few dates.** Even 17 test dates give wide intervals.
+4. **Two of the 2024 test dates were reused** from the first version (section 5). The 2025–2026 dates were not.
 5. **Clear mornings only.** Nothing here applies to cloudy days, afternoons or nights.
 6. **Grid is finer than the measurement.** LST is delivered at 30 m but measured at roughly 100 m.
-7. **Fixed land cover.** The 2021 map is applied to all years, so later construction is missed.
+7. **Fixed land cover.** The 2021 map is applied to every year up to 2026, so later construction is missed.
 8. **Coarse weather.** One ERA5-Land cell of about 9 km covers the city. Wind and rain were planned, but the endpoint returned no ERA5-Land values for them here.
 9. **One random block assignment.** A different seed would change the spatial scores somewhat.
 
-## 9. Next steps
+## 10. Next steps
 
-- **Test linear regression on 2025–2026 scenes.** Fix the model first, then score it once on dates nobody has looked at. This is the clean way to check whether it really is the better choice for new dates.
+- **Give the model information about the day.** Rain over the previous week and wind are the obvious candidates. The weather data tried so far had neither. This needs many more training dates than nine, so it should use all of 2021–2024.
 - Predict each pixel's difference from the scene mean, and estimate the scene mean separately. This targets the date-level offset directly.
+- Keep new scenes from 2027 onward for the next one-shot test. The 2025–2026 dates have now been used.
 - Repeat the spatial test over several block assignments.
 - Add neighbourhood averages of the optical features to match the thermal footprint.
 
-## 10. Reproducing this
+## 11. Reproducing this
 
-`python main.py all` rebuilds everything from public data. Every run is recorded in `experiments/runs.csv` and MLflow with its ID, time, Git commit, settings, sample counts and metrics. Runs from the 10-scene version are in `experiments/runs_10_scenes.csv`, and its two temporal models are stored in `experiments/models_10_scenes/`. The optional PyTorch network and SHAP analysis from the project plan were not built.
+`python main.py all` rebuilds everything from public data except the section 8 test. `python main.py future` repeats that one with the frozen models. The frozen Random Forest is 44 MB and is not in Git; `python main.py freeze` recreates it after a full run and rewrites `experiments/future_test/manifest.json`, whose committed version holds the original file hashes. Every run is recorded in `experiments/runs.csv` and MLflow with its ID, time, Git commit, settings, sample counts and metrics. Runs from the 10-scene version are in `experiments/runs_10_scenes.csv`, and its two temporal models are stored in `experiments/models_10_scenes/`. The optional PyTorch network and SHAP analysis from the project plan were not built.
 
 ## References
 

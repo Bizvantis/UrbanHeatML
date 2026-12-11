@@ -1,0 +1,9 @@
+{
+  "decision": "unresolved",
+  "scored_at_commit": "acc9e68665bf",
+  "mae_change": -0.0696,
+  "lo": -0.7333,
+  "hi": 0.4232,
+  "dates_improved": 7.0,
+  "dates": 17.0
+}

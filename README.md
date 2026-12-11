@@ -39,8 +39,8 @@ How to read this:
 
 - **It works for filling in unseen areas on a date it has seen.** Typical error is 1.2 °C.
 - **Much of the 0.89 R² is just knowing the date.** Predicting each date's average already scores 0.77. *Pattern R²* removes that effect: the model explains about half of the hot/cool pattern within a day.
-- **It is not reliable on new dates.** Typical error is 2.6 °C, and on 31 May 2024 it ran 6.1 °C too hot because it copied one unusually hot training date.
-- **Linear regression did better than the tree models on new dates.** Validation could not separate it from Random Forest, so this needs checking on fresh scenes.
+- **It is not reliable on new dates.** The best estimate is 2.2 °C typical error, from 17 dates in 2025–2026 scored once with the model already frozen. Most days are under 2 °C, but the worst are off by 5 to 6 °C.
+- **Changing the model does not fix that.** Linear regression looked better on 2024, but the 2025–2026 test found no clear difference (−0.07 °C, 95% interval −0.73 to +0.42). Season alone cannot tell a cool day from a hot one a week later.
 - **Going from 10 to 27 scenes did not clearly improve new-date accuracy.** It did make the test far more trustworthy.
 
 Full methods, breakdowns and limitations: [reports/final_report.md](reports/final_report.md). Zoomable map: open `outputs/maps/interactive_map.html` in a browser.
@@ -79,6 +79,8 @@ A full run takes about 50 minutes on a 16-thread laptop CPU, mostly training. Ke
 
 Browse experiments with `mlflow ui --backend-store-uri sqlite:///experiments/mlflow.db`. The same log is in `experiments/runs.csv`.
 
+`python main.py future` repeats the one-shot 2025–2026 test, whose rules are in `configs/future_test.yaml`. On a fresh clone, run `all` and then `freeze` first.
+
 To use different dates or another area, edit `configs/data.yaml`. Changing the area may also need a different WorldCover tile, UTM zone and coastline.
 
 ## First scene
@@ -88,7 +90,7 @@ The first milestone scene was `LC08_L2SP_142051_20210216_02_T1` (16 February 202
 ## Layout
 
 ```
-configs/        data.yaml (area, scenes, scaling, QA) and model.yaml (splits, tuning)
+configs/        data.yaml (area, scenes, scaling, QA), model.yaml (splits, tuning), future_test.yaml (locked protocol)
 data/           boundary, scene inventory, a 5,400-row sample; rasters are rebuilt, not committed
 src/data/       download, preprocess, validation, shared grid
 src/features/   spectral indices and the pixel table
