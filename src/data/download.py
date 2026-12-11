@@ -48,7 +48,7 @@ def _read_window(href: str, grid: Grid):
         return data, src.nodata
 
 
-def screen_scenes(cfg) -> pd.DataFrame:
+def screen_scenes(cfg, out_path=METRICS / "scene_screening.csv") -> pd.DataFrame:
     """Measure the clear fraction *inside the study area* for all candidates."""
     ls, s = cfg["landsat"], cfg["landsat"]["screening"]
     grid = make_grid(cfg)
@@ -74,11 +74,11 @@ def screen_scenes(cfg) -> pd.DataFrame:
     with ThreadPoolExecutor(8) as pool:
         out = pd.DataFrame(pool.map(one, items)).sort_values("date")
     METRICS.mkdir(parents=True, exist_ok=True)
-    out.to_csv(METRICS / "scene_screening.csv", index=False)
+    out.to_csv(out_path, index=False)
     return out
 
 
-def download_landsat(cfg, force=False) -> pd.DataFrame:
+def download_landsat(cfg, force=False, inventory=RAW / "scene_inventory.csv") -> pd.DataFrame:
     ls = cfg["landsat"]
     grid = make_grid(cfg)
     periods = {s["id"]: s["period"] for s in ls["scenes"]}
@@ -116,7 +116,7 @@ def download_landsat(cfg, force=False) -> pd.DataFrame:
             sun_elevation=p["view:sun_elevation"], sun_azimuth=p["view:sun_azimuth"],
             source=f"{ls['stac_search'].removesuffix('/search')}/collections/{ls['collection']}/items/{sid}"))
     inv = pd.DataFrame(rows).sort_values("date")
-    inv.to_csv(RAW / "scene_inventory.csv", index=False)
+    inv.to_csv(inventory, index=False)
     return inv
 
 

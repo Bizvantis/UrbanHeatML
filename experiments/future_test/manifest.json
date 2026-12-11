@@ -1,0 +1,51 @@
+{
+  "frozen_at_commit": "85a8c6747257-dirty",
+  "incumbent_trained_at": "f093762ed457",
+  "training_pixels": 360000,
+  "training_scenes": [
+    "LC08_L2SP_142051_20210216_02_T1",
+    "LC08_L2SP_142051_20210304_02_T1",
+    "LC08_L2SP_142051_20210421_02_T1",
+    "LC08_L2SP_142051_20210726_02_T1",
+    "LC08_L2SP_142051_20211014_02_T1",
+    "LC08_L2SP_142051_20220526_02_T1",
+    "LC08_L2SP_142051_20230206_02_T1",
+    "LC08_L2SP_142051_20230222_02_T1",
+    "LC08_L2SP_142051_20230411_02_T1",
+    "LC08_L2SP_142051_20230529_02_T1",
+    "LC08_L2SP_142051_20230902_02_T1",
+    "LC09_L2SP_142051_20220331_02_T1",
+    "LC09_L2SP_142051_20220603_02_T1",
+    "LC09_L2SP_142051_20221025_02_T1",
+    "LC09_L2SP_142051_20230302_02_T1",
+    "LC09_L2SP_142051_20230419_02_T1",
+    "LC09_L2SP_142051_20230606_02_T1",
+    "LC09_L2SP_142051_20230809_02_T1"
+  ],
+  "features": [
+    "B2",
+    "B3",
+    "B4",
+    "B5",
+    "B6",
+    "ndvi",
+    "ndbi",
+    "ndwi",
+    "lc_tree",
+    "lc_shrub",
+    "lc_grass",
+    "lc_crop",
+    "lc_built",
+    "lc_bare",
+    "lc_water",
+    "lc_wetland",
+    "sun_elevation",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "sha256": {
+    "mean_baseline": "2332f025409917d3fe264a8e9cd48faf0e835f70d494f7e1264f93061c0d18b7",
+    "random_forest_refit": "bb7ebe23e572d9f6f33feefdcd9793dc344e860e1e2ee7c5f04a0a24ca143273",
+    "linear_regression_refit": "d7f7e67b60f4dea3059bdad4dbd92511d407ec0b25b99a47ac942fc271de4b7c"
+  }
+}

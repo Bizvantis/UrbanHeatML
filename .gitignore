@@ -7,6 +7,7 @@ __pycache__/
 # Raw and processed rasters are rebuilt by `python main.py download preprocess features`
 data/raw/**
 !data/raw/scene_inventory.csv
+!data/raw/future_scene_inventory.csv
 !data/raw/grid.json
 !data/raw/era5_land/
 !data/raw/era5_land/scene_weather.csv
@@ -17,4 +18,6 @@ data/processed/
 experiments/mlflow.db*
 experiments/mlartifacts/
 experiments/models/
+# 44 MB; experiments/future_test/manifest.json holds its SHA-256
+experiments/future_test/random_forest_refit.joblib
 mlruns/

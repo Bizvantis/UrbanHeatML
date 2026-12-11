@@ -1,0 +1,29 @@
+# Protocol for the one-shot 2025-2026 test. Committed before any of these scenes
+# were downloaded. Do not edit after scoring; write a new protocol instead.
+question: >
+  On dates after 2024, does linear regression estimate LST with a lower error
+  than the Random Forest that validation selected?
+
+scenes:
+  datetime: 2025-01-01/2026-12-11
+  rule: same as configs/data.yaml (Tier 1, under 30% scene cloud, at least 95% clear in the study area)
+  use: every scene that passes, with no manual exclusions
+
+models:                  # both trained on the same 2021-2023 pixels, then frozen
+  incumbent: random_forest_refit       # the reported temporal model, unchanged
+  challenger: linear_regression_refit  # same training pixels, `core_season` features
+
+primary_metric: MAE per date, averaged over dates (each date counts equally)
+comparison: challenger minus incumbent, paired by date
+interval: {method: bootstrap over dates, samples: 10000, level: 0.95, seed: 42}
+
+decision:
+  adopt_challenger: the whole interval is below zero
+  keep_incumbent: the whole interval is above zero
+  unresolved: the interval includes zero
+
+secondary:               # reported, but they do not change the decision
+  - pooled RMSE, R2 and bias
+  - pattern R2 (skill at placing hot and cool areas within a date)
+  - number of dates on which each model is better
+  - the 2021-2023 training mean as a baseline

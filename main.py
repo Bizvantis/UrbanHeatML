@@ -2,6 +2,7 @@
 
     python main.py all                 run every stage in order
     python main.py download features   run only the named stages, in order
+    python main.py future              rescore the frozen models on 2025-2026 (not part of `all`)
 """
 import argparse
 import time
@@ -9,6 +10,7 @@ import time
 from src.config import load_config
 
 STAGES = ["download", "screen", "preprocess", "features", "validate", "eda", "train", "evaluate", "compare", "maps", "report"]
+EXTRA = ["freeze", "future"]  # the one-shot 2025-2026 test; see configs/future_test.yaml
 
 
 def run_stage(name, data_cfg, model_cfg, force):
@@ -44,6 +46,12 @@ def run_stage(name, data_cfg, model_cfg, force):
     elif name == "maps":
         from src.visualization import temperature_maps
         temperature_maps.run(data_cfg, model_cfg)
+    elif name == "freeze":
+        from src.evaluation import future_test
+        future_test.freeze(data_cfg, model_cfg)
+    elif name == "future":
+        from src.evaluation import future_test
+        future_test.score(data_cfg)
     elif name == "report":
         from src import reporting
         reporting.run()
@@ -51,11 +59,11 @@ def run_stage(name, data_cfg, model_cfg, force):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("stages", nargs="+", choices=["all", *STAGES])
+    p.add_argument("stages", nargs="+", choices=["all", *STAGES, *EXTRA])
     p.add_argument("--force", action="store_true", help="re-download files that already exist")
     args = p.parse_args()
     data_cfg, model_cfg = load_config("data"), load_config("model")
-    for name in STAGES if "all" in args.stages else [s for s in STAGES if s in args.stages]:
+    for name in STAGES if "all" in args.stages else [s for s in STAGES + EXTRA if s in args.stages]:
         print(f"\n### {name}")
         start = time.time()
         run_stage(name, data_cfg, model_cfg, args.force)
