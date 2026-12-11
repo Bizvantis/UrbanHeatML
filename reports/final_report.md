@@ -334,7 +334,7 @@ Both versions are scored here on the same nine 2024 dates. Negative MAE change i
 
 The 2024 results hinted that linear regression handles new dates better than the Random Forest that validation had picked. 2024 data suggested the idea, so it could not also confirm it. This section tests it on dates that had not been used.
 
-**Protocol.** Everything was fixed in `configs/future_test.yaml` and committed (acc9e68) before any 2025–2026 scene was downloaded: both models, the scene rule, the metric and the decision rule. Both models were trained on the same 360,000 pixels from 2021–2023. All 17 scenes that passed the rule were used, and the test was run once.
+**Protocol.** Everything was fixed in `configs/future_test.yaml` and committed (a05c802) before any 2025–2026 scene was downloaded: both models, the scene rule, the metric and the decision rule. Both models were trained on the same 360,000 pixels from 2021–2023. All 17 scenes that passed the rule were used, and the test was run once.
 
 <!-- table:future_test -->
 | Model | Mean MAE per date °C | MAE °C [95% CI] | RMSE °C | R² | Bias °C | Pattern R² |
@@ -377,7 +377,7 @@ The observations below were made after scoring. They explain the result and are 
 
 ## 11. Reproducing this
 
-`python main.py all` rebuilds everything from public data except the section 8 test. `python main.py future` repeats that one with the frozen models. The frozen Random Forest is 44 MB and is not in Git; `python main.py freeze` recreates it after a full run and rewrites `experiments/future_test/manifest.json`, whose committed version holds the original file hashes. Every run is recorded in `experiments/runs.csv` and MLflow with its ID, time, Git commit, settings, sample counts and metrics. Runs from the 10-scene version are in `experiments/runs_10_scenes.csv`, and its two temporal models are stored in `experiments/models_10_scenes/`. The optional PyTorch network and SHAP analysis from the project plan were not built.
+`python main.py all` rebuilds everything from public data except the section 8 test. `python main.py future` repeats that one with the frozen models. The frozen Random Forest is 44 MB and is not in Git; `python main.py freeze` recreates it after a full run and rewrites `experiments/future_test/manifest.json`, whose committed version holds the original file hashes. Every run is recorded in `experiments/runs.csv` and MLflow with its ID, time, Git commit, settings, sample counts and metrics. Commit messages were edited after the runs, which changed the commit IDs but not the code; `experiments/commit_ids.csv` matches the IDs in logs and map files to the current ones. Runs from the 10-scene version are in `experiments/runs_10_scenes.csv`, and its two temporal models are stored in `experiments/models_10_scenes/`. The optional PyTorch network and SHAP analysis from the project plan were not built.
 
 ## References
 

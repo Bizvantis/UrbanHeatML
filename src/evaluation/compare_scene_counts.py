@@ -1,6 +1,6 @@
 """Does training on more dates help? Score three models on the same 2024 test pixels.
 
-The 10-scene models (6 training dates) were trained at commit c215d5e and are stored in
+The 10-scene models (6 training dates) were trained at commit 8f82982 and are stored in
 experiments/models_10_scenes.
 """
 import joblib

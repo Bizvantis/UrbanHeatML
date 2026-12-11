@@ -1,0 +1,8 @@
+original_id,current_id,message
+c215d5e,8f82982,"Build UrbanHeatML pipeline for Chennai land surface temperature"
+2ea8204,1b22c46,"Add results, executed notebooks and final report from clean run"
+f093762,0f34767,"Use all 27 clear scenes; refit final model on train and validation dates"
+85a8c67,ec5ef6c,"Add 27-scene results, scene-count comparison and updated report"
+acc9e68,a05c802,"Lock protocol and frozen models for the 2025-2026 test, before any download"
+247eeb3,c4dfc50,"Record one-shot 2025-2026 test: linear vs Random Forest unresolved"
+354b7b8,c1c3eaf,"Show the report's within-scene correlation on the index chart"
